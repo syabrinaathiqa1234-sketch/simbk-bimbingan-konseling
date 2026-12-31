@@ -1,0 +1,11 @@
+﻿import assert from 'node:assert/strict';
+const base = process.env.API_URL || 'http://127.0.0.1:4000';
+const health = await fetch(`${base}/health`);
+assert.equal(health.status, 200, 'GET /health must return 200');
+const body = await health.json();
+assert.equal(body.ok, true, 'health payload must be { ok: true }');
+const gql = await fetch(`${base}/graphql`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: '{ dashboard { students teachers cases appointments sessions } }' }) });
+assert.equal(gql.status, 200, 'GraphQL dashboard must return HTTP 200');
+const result = await gql.json();
+assert.ok(result.data?.dashboard, JSON.stringify(result.errors || result));
+console.log('Health and dashboard GraphQL checks passed.');
